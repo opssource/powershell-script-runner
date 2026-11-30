@@ -10,7 +10,7 @@ try {
     if ($LASTEXITCODE -ne 0 -or $meta.version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version metadata.' }
     New-Item -ItemType Directory -Path $stage | Out-Null
     $archive = Join-Path $stage 'deployment.zip'
-    & git.exe -C $PSScriptRoot archive --format=zip "--output=$archive" $revision deployment Install.cmd README-install.txt
+    & git.exe -C $PSScriptRoot archive --format=zip "--output=$archive" $revision deployment Install.cmd README-install.txt LICENSE
     if ($LASTEXITCODE -ne 0) { throw 'Cannot export deployment files.' }
     $bundle = Join-Path $stage 'bundle'
     Expand-Archive -LiteralPath $archive -DestinationPath $bundle
@@ -22,7 +22,12 @@ try {
     & (Join-Path $bundle 'deployment\Test-Package.ps1') -Package (Join-Path $bundle 'payload.zip')
     if ($LASTEXITCODE -ne 0) { throw 'Payload verification failed.' }
     New-Item -ItemType Directory -Path $OutputDirectory -Force | Out-Null
-    $target = Join-Path $OutputDirectory "PSRunner-$($meta.version)-rc-$($revision.Substring(0,7))-Setup.zip"
+    if ($meta.status -eq 'release') {
+        $target = Join-Path $OutputDirectory "PSRunner-$($meta.version)-Setup.zip"
+    }
+    else {
+        $target = Join-Path $OutputDirectory "PSRunner-$($meta.version)-rc-$($revision.Substring(0,7))-Setup.zip"
+    }
     if ((Test-Path -LiteralPath $target) -or (Test-Path -LiteralPath "$target.sha256")) { throw 'Distribution already exists.' }
     Compress-Archive -Path (Join-Path $bundle '*') -DestinationPath $target
     $hash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant()
