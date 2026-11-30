@@ -21,6 +21,21 @@ try {
         $path = Join-Path $root $relative
         if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force }
     }
-    Write-Output 'PASS | Application removed; preferences retained.'
+    # Remove the installation directory only when no user files remain.
+    $remaining = @(Get-ChildItem -LiteralPath $root -Force)
+
+    if ($remaining.Count -eq 0) {
+        Set-Location -LiteralPath ([IO.Path]::GetTempPath())
+        Remove-Item -LiteralPath $root -Force
+
+        if (Test-Path -LiteralPath $root) {
+            throw 'Empty installation directory could not be removed.'
+        }
+
+        Write-Output 'PASS | Application and empty installation directory removed.'
+    }
+    else {
+        Write-Output 'PASS | Application removed; remaining user files retained.'
+    }
     exit 0
 } catch { Write-Output "FAIL | $($_.Exception.Message)"; exit 1 }
