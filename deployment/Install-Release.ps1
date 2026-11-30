@@ -60,8 +60,9 @@ try {
     if (Test-Path -LiteralPath $current) { Copy-Item -LiteralPath $current -Destination $previous -Force }
     $record = [ordered]@{ version=$version; commit=$manifest.commit; packageSha256=(Get-FileHash -LiteralPath $package -Algorithm SHA256).Hash; activatedAt=(Get-Date).ToString('o') }
     $pointer = Join-Path $root ('.current-' + [guid]::NewGuid().ToString('N'))
+    $activationBackup = Join-Path $root ('.activation-backup-' + [guid]::NewGuid().ToString('N'))
     [IO.File]::WriteAllText($pointer, (($record | ConvertTo-Json) + "`n"))
-    if (Test-Path -LiteralPath $current) { [IO.File]::Replace($pointer,$current,$null) } else { [IO.File]::Move($pointer,$current) }
+    if (Test-Path -LiteralPath $current) { [IO.File]::Replace($pointer,$current,$activationBackup) } else { [IO.File]::Move($pointer,$current) }
     $launcher = Join-Path $root 'Launch.ps1'
     & $launcher -CheckOnly
     if ($LASTEXITCODE -ne 0) { throw 'Installed launcher validation failed.' }
@@ -107,7 +108,7 @@ try {
         } catch { Write-Output 'WARN | Registry restoration failed.' }
     }
 } finally {
-    foreach ($path in @($stage,$pending,$pointer)) { if ($path -and (Test-Path -LiteralPath $path)) { Remove-Item -LiteralPath $path -Recurse -Force -ErrorAction SilentlyContinue } }
+    foreach ($path in @($stage,$pending,$pointer,$activationBackup)) { if ($path -and (Test-Path -LiteralPath $path)) { Remove-Item -LiteralPath $path -Recurse -Force -ErrorAction SilentlyContinue } }
     if ($published -and -not $success) { Remove-Item -LiteralPath $destination -Recurse -Force -ErrorAction SilentlyContinue }
 }
 if ($success) { exit 0 }; exit 1
