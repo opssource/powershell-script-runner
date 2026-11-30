@@ -40,7 +40,7 @@ function Show-MainWindow {
         $button.Text = $Label; $button.Size = [Drawing.Size]::new($Width,32)
         $button
     }
-    $paste = New-ToolButton 'Paste Script' 110
+    $paste = New-ToolButton 'Paste && Replace' 145
     $open = New-ToolButton 'Open Script' 110
     $save = New-ToolButton 'Save Script' 110
     $clear = New-ToolButton 'Clear' 80
@@ -143,6 +143,7 @@ function Show-MainWindow {
     $form.Add_KeyDown({ param($sender,$eventArgs)
         if ($state.Busy) { return }
         if ($eventArgs.KeyCode -eq 'F5') { $eventArgs.SuppressKeyPress = $true; $run.PerformClick() }
+        elseif ($eventArgs.Control -and $eventArgs.Shift -and $eventArgs.KeyCode -eq 'V') { $eventArgs.SuppressKeyPress = $true; $paste.PerformClick() }
         elseif ($eventArgs.Control -and $eventArgs.KeyCode -eq 'S') { $eventArgs.SuppressKeyPress = $true; $save.PerformClick() }
     })
     $directoryBar.Controls.AddRange(@($directoryLabel,$directoryBox,$directoryBrowse))
