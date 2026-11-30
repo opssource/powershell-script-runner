@@ -1,0 +1,28 @@
+# Local application data and execution results
+/reports/
+/history/
+/config/
+/local/
+*.log
+*.dmp
+*.local.ps1
+*.local.json
+.env
+.env.*
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Build and test output
+/dist/
+/build/
+/out/
+/TestResults/
+/coverage/
+
+# Local editor and operating system files
+/.vscode/
+/.idea/
+Thumbs.db
+Desktop.ini

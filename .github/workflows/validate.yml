@@ -1,0 +1,39 @@
+name: Validate PowerShell
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [powershell, pwsh]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate script syntax
+        shell: ${{ matrix.engine }}
+        run: |
+          $files = @(Get-ChildItem -Recurse -File | Where-Object { $_.Extension -in '.ps1', '.psm1', '.psd1' })
+          if ($files.Count -eq 0) {
+            Write-Host 'No PowerShell source files yet; syntax validation skipped.'
+            exit 0
+          }
+          $failures = 0
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors)
+            foreach ($errorRecord in $errors) {
+              Write-Host "$($file.FullName):$($errorRecord.Extent.StartLineNumber): $($errorRecord.Message)"
+              $failures++
+            }
+          }
+          if ($failures -gt 0) { exit 1 }
+          Write-Host "Validated $($files.Count) PowerShell files."
