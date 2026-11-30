@@ -33,3 +33,14 @@ Use a dark slate header, a white scrollable results area in Consolas, a blue Cop
 - Record the tests performed and their actual outcomes.
 - Use descriptive commits and update the changelog for user-visible changes.
 - Keep unreleased features under the Unreleased changelog heading.
+
+
+## Exit codes
+
+Standalone build and deployment scripts must return an explicit exit code.
+
+- Return `0` when the operation completes successfully.
+- Return `1` for general failures.
+- Document any additional operation-specific exit codes.
+- Check the exit code of child scripts and native executables immediately.
+- Do not treat standard error output alone as evidence of failure.
