@@ -1,16 +1,38 @@
 function Show-MainWindow {
     $settings = Get-RunnerSettings
     $form = New-Object Windows.Forms.Form
+    if ($runnerIcon) { $form.Icon = $runnerIcon }
     $form.Text = 'PowerShell Script Runner'
     $form.Size = [Drawing.Size]::new(1100,750)
     $form.MinimumSize = [Drawing.Size]::new(900,600)
     $form.StartPosition = 'CenterScreen'
     $form.Font = [Drawing.Font]::new('Segoe UI',10)
-    $header = New-Object Windows.Forms.Label
-    $header.Text = "  PowerShell Script Runner`r`n  OPSTOOLS | v0.1.0 development"
+    $header = New-Object Windows.Forms.Panel
     $header.Dock = 'Top'; $header.Height = 75
-    $header.BackColor = [Drawing.Color]::FromArgb(30,41,59); $header.ForeColor = [Drawing.Color]::White
-    $header.Font = [Drawing.Font]::new('Segoe UI',15); $header.TextAlign = 'MiddleLeft'
+    $header.BackColor = [Drawing.Color]::FromArgb(30,41,59)
+    $brand = New-Object Windows.Forms.PictureBox
+    $brand.Location = [Drawing.Point]::new(14,10)
+    $brand.Size = [Drawing.Size]::new(55,55)
+    $brand.SizeMode = 'Zoom'
+    $brandPath = Join-Path (Split-Path -Parent $PSScriptRoot) 'assets\OPSTools-O.png'
+    $brandImage = $null
+    if (Test-Path -LiteralPath $brandPath -PathType Leaf) {
+        $brandImage = [Drawing.Image]::FromFile($brandPath)
+        $brand.Image = $brandImage
+    }
+    $titleLabel = New-Object Windows.Forms.Label
+    $titleLabel.Text = 'OPSTOOLS PowerShell Script Runner'
+    $titleLabel.Location = [Drawing.Point]::new(83,10)
+    $titleLabel.AutoSize = $true
+    $titleLabel.ForeColor = [Drawing.Color]::White
+    $titleLabel.Font = [Drawing.Font]::new('Segoe UI',15,[Drawing.FontStyle]::Bold)
+    $versionLabel = New-Object Windows.Forms.Label
+    $versionLabel.Text = 'v0.1.0 development'
+    $versionLabel.Location = [Drawing.Point]::new(85,43)
+    $versionLabel.AutoSize = $true
+    $versionLabel.ForeColor = [Drawing.Color]::FromArgb(203,213,225)
+    $versionLabel.Font = [Drawing.Font]::new('Segoe UI',10)
+    $header.Controls.AddRange(@($brand,$titleLabel,$versionLabel))
     $toolbar = New-Object Windows.Forms.FlowLayoutPanel
     $toolbar.Dock = 'Top'; $toolbar.Height = 45; $toolbar.Padding = [Windows.Forms.Padding]::new(6)
     $engineBar = New-Object Windows.Forms.FlowLayoutPanel
@@ -151,5 +173,5 @@ function Show-MainWindow {
     $engineBar.Controls.AddRange(@($engineLabel,$engine,$browse))
     $footer.Controls.AddRange(@($validate,$run,$status))
     $form.Controls.Add($editor); $form.Controls.Add($feedback); $form.Controls.Add($footer); $form.Controls.Add($directoryBar); $form.Controls.Add($engineBar); $form.Controls.Add($toolbar); $form.Controls.Add($header)
-    try { [void]$form.ShowDialog() } finally { $timer.Dispose(); $form.Dispose(); $identity.Dispose() }
+    try { [void]$form.ShowDialog() } finally { $timer.Dispose(); $form.Dispose(); if ($brandImage) { $brandImage.Dispose() }; $identity.Dispose() }
 }

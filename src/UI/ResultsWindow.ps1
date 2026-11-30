@@ -1,5 +1,6 @@
 function Show-ResultsWindow([string]$Report, [Windows.Forms.Form]$Owner, [string]$Heading, $Settings) {
     $form = New-Object Windows.Forms.Form
+    if ($runnerIcon) { $form.Icon = $runnerIcon }
     $form.Text = 'PSRunner - Results'
     $form.Size = [Drawing.Size]::new([Math]::Max(600,[int]$Settings.ResultsWidth),[Math]::Max(400,[int]$Settings.ResultsHeight))
     $form.MinimumSize = [Drawing.Size]::new(760,400)
