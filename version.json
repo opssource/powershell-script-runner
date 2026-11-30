@@ -1,6 +1,6 @@
 {
-  "product": "PowerShell Script Runner",
-  "publisher": "OPSTOOLS",
-  "version": "0.1.0",
-  "status": "development"
+    "product":  "PowerShell Script Runner",
+    "publisher":  "OPSTOOLS",
+    "version":  "0.2.0",
+    "status":  "release-candidate"
 }

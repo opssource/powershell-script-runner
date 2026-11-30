@@ -27,7 +27,12 @@ function Show-MainWindow {
     $titleLabel.ForeColor = [Drawing.Color]::White
     $titleLabel.Font = [Drawing.Font]::new('Segoe UI',15,[Drawing.FontStyle]::Bold)
     $versionLabel = New-Object Windows.Forms.Label
-    $versionLabel.Text = 'v0.1.0 development'
+    $versionPath = Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'version.json'
+    $release = Get-Content -LiteralPath $versionPath -Raw | ConvertFrom-Json
+    $versionLabel.Text = "v$($release.version)"
+    if ($release.status -ne 'release') {
+        $versionLabel.Text += " $($release.status)"
+    }
     $versionLabel.Location = [Drawing.Point]::new(85,43)
     $versionLabel.AutoSize = $true
     $versionLabel.ForeColor = [Drawing.Color]::FromArgb(203,213,225)
